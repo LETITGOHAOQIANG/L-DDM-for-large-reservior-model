@@ -1,0 +1,13 @@
+# ---------------------------------------------------------------------------
+# Step 3c - L-DDM: a large target case solved with the trained local solver.
+# Copied to runs/<working_dir>/config/ddm.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+overlap: 20            # cells shared by neighbouring subdomains (stride = P - overlap)
+pad: 10                # at least this many mirrored cells outside the closed outer boundary
+tol_bar: 0.02          # a subdomain is solved again while the RMS change of p on its ring is above this
+max_iter: 30           # Schwarz iterations per report step
+init: prev             # first guess of p(t): prev = p(t-1) | extrap = p(t-1) + (p(t-1) - p(t-2))
+batch_size: 512        # subdomains per forward call
+amp: bf16              # bf16 | off
+max_plot_px: 1000

@@ -1,0 +1,16 @@
+# ---------------------------------------------------------------------------
+# Two-phase L-DDM: p and Sw are iterated together. Copied to runs/<working_dir>/config/ddm.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+overlap: 20            # cells shared by neighbouring subdomains
+pad: 10                # mirrored cells outside the closed outer boundary (at least)
+tol_bar: 0.1           # solve a subdomain again while the RMS change of p on its ring is above this ...
+tol_sw: 0.002          # ... or that of Sw above this
+max_iter: 30
+init: extrap           # first guess of p(t): prev | extrap (2 p(t-1) - p(t-2)); Sw always starts from Sw(t-1)
+shut_margin_bar: 3.0   # an injector is shut when its cell pressure is this far above its BHP
+coarse: 1             # 1: coarse pressure correction from the total-volume balance after every iteration, 0: off
+coarse_spacing: 20    # cells between its nodes: 20 puts a node on every well (half the well spacing)
+batch_size: 512
+amp: bf16
+max_plot_px: 1000

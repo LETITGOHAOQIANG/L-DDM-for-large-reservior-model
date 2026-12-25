@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------------------
+# Two-phase (oil-water) waterflood, five-spot pattern, all wells BHP-controlled.
+# tNavigator / Eclipse E100 keywords. Fluid and relative permeability as in C-PINO.
+# Copied to runs/<working_dir>/config/simulation.yaml on the first call.
+#
+# 10 m cells, 400 m between neighbouring wells: about 1 pore volume is injected in
+# 1800 d and the front moves a few cells per 60-day step (inside the subdomain overlap).
+# ---------------------------------------------------------------------------
+
+start_date: "1 'JAN' 2027"
+
+schedule:
+  n_steps: 30            # report steps
+  dt_days: 60            # 30 x 60 d = 1800 d
+  p_init_bar: 250.0
+  well_diameter_m: 0.2
+
+fluid:
+  oil_density: 850.0
+  water_density: 1020.0
+  mu_oil_cp: 2.0
+  mu_water_cp: 0.5
+  bw: 1.02
+  cw_1_bar: 4.5e-5
+  c_rock_1_bar: 5.0e-5
+  bo_table:              # dead oil: [P (bar), Bo]
+    - [50, 1.070]
+    - [150, 1.060]
+    - [250, 1.050]
+    - [350, 1.040]
+    - [500, 1.030]
+
+relperm:                 # Corey, no capillary pressure; initial Sw = swc everywhere
+  swc: 0.2
+  sor: 0.2
+  n_w: 2.5
+  n_o: 2.0
+  krw_max: 0.5
+  kro_max: 0.9
+  n_rows: 25
+
+# five-spot: wells at i = offset, offset + spacing, ... (0-based cells), same in j,
+# injector where (column + row) is odd, producer where it is even
+wells:
+  spacing: 40            # cells: ~4 wells (2 producers + 2 injectors) in an 80 x 80 patch
+  offset: 20
+
+# piecewise-constant BHP on the report steps
+controls:
+  prod: {base_bhp_bar: 150.0, bhp_bar: [120.0, 220.0], p_shut: 0.05}
+  inj:  {base_bhp_bar: 330.0, bhp_bar: [280.0, 380.0], p_shut: 0.05}
+  max_segments: 4
+  frac_base: 0.1         # fraction of source cases with the constant base controls

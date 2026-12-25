@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------------------
+# Two-phase local solver: one report step of one P x P patch,
+#   (k, phi, p and Sw at t-1, p and Sw at t on the outer ring, wells) -> p(t), Sw(t) inside.
+# Copied to runs/<working_dir>/config/local.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+device: cuda
+seed: 0
+run_name: unet2p            # runs/<wd>/local/<run_name>/   (override: --run_name)
+
+inputs:
+  drawdown_scale: 100.0     # bar: (p(t-1) - BHP) / scale at the well cells
+  ext_power: 2.0            # boundary extension: weights 1 / d^power
+
+model:                      # same U-Net as the single-phase study, two outputs
+  widths: [48, 96, 192, 384]
+  blocks: 2
+  groups: 8
+
+train:
+  epochs: 300
+  batch_size: 32
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  warmup_epochs: 5          # then cosine decay to lr * 0.01
+  augment: true
+  amp: bf16                 # bf16 | off
+  grad_clip: 1.0
+
+loss:
+  # interior: MSE(dp) + w_sw * (MSE(dSw) + w_l1 * L1(dSw)), each in units of its standard deviation
+  # wells:    w_well * (MSE(dp) + w_sw * MSE(dSw)) on the well cells (they set the rates and the water cut)
+  # The front covers few cells: MSE alone smears it, the L1 part keeps it sharp and the unswept area at zero.
+  w_sw: 1.0
+  w_l1: 0.5
+  w_well: 0.05
+  # block p:  w_low * MSE(mean dp error of low_block x low_block cells). The Schwarz iteration amplifies the smooth
+  #           part of the pressure error (60-day steps are nearly steady state), not the cell-to-cell part.
+  w_low: 5.0
+  low_block: 8

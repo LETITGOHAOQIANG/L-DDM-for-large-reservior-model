@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# Single-phase oil flow, depletion with BHP-controlled producers.
+# tNavigator needs >= 2 phases: the deck is OIL + WATER with Sw = 0 everywhere and a
+# water relative permeability that is zero up to swcr, so water never moves and the
+# solution is the single-phase oil solution.
+# tNavigator / Eclipse E100 keywords.
+# Copied to runs/<working_dir>/config/simulation.yaml on the first call.
+#
+# Rough scales with geology.yaml (k ~ 16 mD, phi 0.18, ct ~ 1.4e-4 1/bar, mu 2 cP):
+#   diffusivity ~ 2.7e3 m2/d -> pressure front ~ 400 m (20 cells) per 15-day step,
+#   i.e. well inside an 80 x 80 patch; drainage time constant of one well ~ 140 d.
+# ---------------------------------------------------------------------------
+
+start_date: "1 'JAN' 2027"
+
+schedule:
+  n_steps: 24            # report steps
+  dt_days: 15            # 24 x 15 d = 360 d
+  p_init_bar: 250.0
+  well_diameter_m: 0.2
+
+fluid:
+  oil_density: 850.0
+  water_density: 1020.0
+  water_pvtw: [250.0, 1.0, 4.5e-5, 0.5, 0.0]   # PVTW: Pref (bar), Bw, cw (1/bar), mu_w (cP), viscosibility
+  sw_init: 0.0            # initial water saturation everywhere (So = 1)
+  swcr: 0.9               # krw = 0 for Sw <= swcr: water immobile
+  mu_oil_cp: 2.0
+  c_rock_1_bar: 5.0e-5
+  bo_table:              # dead oil: [P (bar), Bo]
+    - [50, 1.070]
+    - [150, 1.060]
+    - [250, 1.050]
+    - [350, 1.040]
+    - [500, 1.030]
+
+# regular pattern of vertical producers (every case, source and target):
+# wells at i = offset, offset + spacing, ... (0-based cells), same in j
+wells:
+  spacing: 40            # cells (800 m): ~4 wells in an 80 x 80 patch
+  offset: 20
+
+# piecewise-constant producer BHP on the report steps (as in C-PINO controls)
+controls:
+  base_bhp_bar: 150.0    # constant control of the "base" cases
+  bhp_bar: [100.0, 220.0]
+  max_segments: 4
+  p_shut: 0.05           # probability that a segment is shut
+  frac_base: 0.1         # fraction of source cases with the constant base control

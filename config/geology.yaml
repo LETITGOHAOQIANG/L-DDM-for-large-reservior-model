@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------------------
+# 2D single-layer geology for the L-DDM study (porosity: Gaussian random field,
+# k from phi). The grid size nx x ny is set per case (dataset.yaml / targets.yaml);
+# the cell size is the same everywhere, so a patch of a source case and a patch of
+# a target case see the same physics.
+# Copied to runs/<working_dir>/config/geology.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+grid:
+  dx_m: 20.0
+  dy_m: 20.0
+  dz_m: 10.0
+  top_m: 2000.0
+
+porosity:            # Gaussian marginal, phi = mean + std * y, clipped
+  mean: 0.18
+  std: 0.04
+  lo: 0.06
+  hi: 0.28
+
+perm:                # k = K_ref * exp(b * (phi - phi_ref)) [mD], kz = kz_kx * kx
+  K_ref: 10.0        # phi 0.06 -> 0.8 mD, 0.18 -> 16 mD, 0.28 -> 200 mD
+  b: 25.0
+  phi_ref: 0.16
+  kz_kx: 0.1
+
+# variogram of the TARGET cases (exponential, practical range in cells,
+# azimuth of the major axis from +x, counter-clockwise, degrees)
+variogram:
+  range_major: 48.0
+  range_minor: 14.0
+  azimuth_deg: -45.0
+  nugget: 0.03
+
+# source cases (training data): every case draws its own variogram, uniformly
+variogram_prior:
+  range_major: [30.0, 70.0]
+  range_minor: [10.0, 25.0]
+  azimuth_deg: [-90.0, 90.0]
+  nugget: [0.0, 0.05]

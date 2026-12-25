@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------------------
+# Paper figures and tables (scripts/paper_export.py -> scripts/paper_figures.py).
+# Output: runs/paper/  (data/, figures/, tables/)
+# Not copied into runs/<wd>/config: edit this file directly.
+# ---------------------------------------------------------------------------
+
+out: runs/paper
+
+single:                         # single-phase study
+  working_dir: s1
+  config_dir: config
+  local: unet_k                 # local solver, runs/<wd>/local/<local>/
+  run: unet_k_ex                # L-DDM run, runs/<wd>/ddm/<case>/<run>/
+  cases: [TARGET_1000, TARGET_3000, TARGET_6000]
+  one_step: unet_k_ex_trueprev  # p(t-1) of every step from tNavigator (first case only)
+  overlap: {10: unet_k_ov10, 20: unet_k_ex, 30: unet_k_ov30, 40: unet_k_ov40}     # first case only
+  variants:                     # Table B.1, first case only: label -> run
+    - ["First guess p(t-1), tolerance 0.02 bar", unet_k]
+    - ["First guess p(t-1), tolerance 0.1 bar", unet_k_tol0.1]
+    - ["Extrapolated first guess, tolerance 0.1 bar (used)", unet_k_ex]
+    - ["Half network width, first guess p(t-1), tolerance 0.1 bar", unet_k_w24]
+  map_steps: [4, 12, 24]        # report steps of the field maps of the first case
+  conv_steps: [2, 12, 24]       # report steps of the convergence study
+
+two:                            # oil-water study
+  working_dir: w1
+  config_dir: config_2p
+  local: unet2p
+  run: unet2p_a100
+  cases: [TARGET_1000E, TARGET_3000E, TARGET_6000E]
+  one_step: unet2p_a100_trueprev
+  overlap: {10: unet2p_ov10, 20: unet2p_a100, 30: unet2p_ov30, 40: unet2p_ov40}
+  coarse:                       # effect of the coarse pressure correction, first case only
+    - ["No correction", unet2p_abl_c0]
+    - ["Node spacing 40 cells", unet2p_abl_c40]
+    - ["Node spacing 20 cells (used)", unet2p_a100]
+  map_steps: [5, 15, 30]
+  conv_steps: [2, 15, 30]
+
+# tNavigator values used when targets/<case>/{cpu,gpu}/tnav.log is not there (solve = calculating - results writing, s).
+# Measured only; leave a value out until its run has finished: it then appears as "-" in the tables and not in the figures.
+tnav_solve_s:
+  single:
+    TARGET_1000: {cpu: 26, gpu: 25}
+    TARGET_3000: {cpu: 255, gpu: 133}
+    TARGET_6000: {cpu: 1072, gpu: 452}
+  two:
+    TARGET_1000E: {gpu: 422}
+    TARGET_3000E: {cpu: 5226, gpu: 2062}
+    TARGET_6000E: {gpu: 6980}
+# peak memory of tNavigator (GB), read by hand; cpu = host memory, gpu = GPU memory
+tnav_memory_gb:
+  single:
+    TARGET_1000: {cpu: 6.1}
+    TARGET_3000: {cpu: 41.2, gpu: 25.5}
+    TARGET_6000: {cpu: 144, gpu: 72.9}
+  two:
+    TARGET_1000E: {gpu: 2.9}
+    TARGET_3000E: {gpu: 25.5}
+
+train_gpu: {single: A100, two: H100}   # Table A.1: GPU model of the training runs
+
+n_source_examples: 4            # Fig. A.4
+perm_max: 400                   # Fig. 7: upper end of the linear permeability scale (mD); higher values take the last colour
+zoom_cells: 400                 # side of the enlarged window of the large models
+zoom_origin: null               # [i0, j0] of the window; null = centre of the model
+patch_quantile: 0.5             # test patches shown: this quantile of the error at the step (0.5 = median patch)
+patch_step: {single: 12, two: 15}
+wells: null                     # {producers: [P1, ..], injectors: [I1, ..]}; null = spread over the model, seeded
+loss_smooth: 5                  # moving median over 5 epochs (say so in the caption); 1 = raw
+n_cross: 100000                 # points of a cross-plot
+
+style:
+  dpi: 500                      # Elsevier: 500 dpi for figures that combine lines and images
+  font_size: 8                  # the figures are drawn at the printed width (190 mm)
+  cmap: jet
+  formats: [png, pdf]

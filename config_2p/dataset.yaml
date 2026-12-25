@@ -1,0 +1,17 @@
+# ---------------------------------------------------------------------------
+# TWO-PHASE study: training data of the local solver.
+# Copied to runs/<working_dir>/config/dataset.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+source:
+  n_cases: 60
+  nx: 400
+  ny: 400               # 1.6e5 cells, 50 producers + 50 injectors per case
+  seed: 5000
+  split: {train: 0.8, val: 0.1, test: 0.1}   # by case
+
+patches:
+  size: 80
+  margin: 10            # the chosen well is at least `margin` cells from the patch edge
+  per_step: 10          # patches per (case, report step): 48 x 30 x 10 = 14400 for training
+  seed: 7

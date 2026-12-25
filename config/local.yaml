@@ -1,0 +1,43 @@
+# ---------------------------------------------------------------------------
+# Step 3a - local solver: one report step of one P x P patch,
+#   (k, phi, p(t-1), boundary p(t) on the outer ring, wells) -> p(t) inside.
+# The same network is used later on every subdomain of the L-DDM.
+# Copied to runs/<working_dir>/config/local.yaml on the first call.
+# Data: runs/<wd>/patches/ (step 1d)
+# ---------------------------------------------------------------------------
+
+device: cuda
+seed: 0
+run_name: unet_base         # runs/<wd>/local/<run_name>/   (override: --run_name)
+
+inputs:
+  ring: 1                   # width of the Dirichlet ring (cells)
+  drawdown_scale: 50.0      # bar: (p(t-1) - BHP) / scale at the well cells
+  ext_power: 2.0            # boundary extension into the patch: weights 1 / d^power (as in L-DDM)
+
+# U-Net with residual blocks + GroupNorm (PPNO-like), 80 -> 40 -> 20 -> 10
+model:
+  widths: [48, 96, 192, 384]
+  blocks: 2                 # residual blocks per level (encoder and decoder)
+  groups: 8                 # GroupNorm groups
+  # the network predicts a correction to the boundary extension of dp:
+  #   dp_hat = ext(dp on the ring) + net(x); the ring is then set to its given value
+
+train:
+  epochs: 300
+  batch_size: 32
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  warmup_epochs: 5          # linear warm-up, then cosine decay to lr * 0.01
+  augment: true             # random rotations / flips of the patch (x, y isotropic grid)
+  amp: bf16                 # bf16 | off
+  grad_clip: 1.0
+  val_every: 1
+  num_val_batches: null     # null = all validation patches
+
+loss:
+  # MSE of dp / dp_std on the interior (ring excluded)
+  # + w_well * MSE on the well cells (they set the rates: q = CF (p_cell - BHP) / (Bo mu))
+  # the well-cell MSE is ~80x the interior MSE at the start (pressure cones): 0.05 brings both
+  # terms to the same order
+  w_well: 0.05

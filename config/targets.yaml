@@ -1,0 +1,16 @@
+# ---------------------------------------------------------------------------
+# Large target cases: tNavigator reference (CPU and GPU mode) for accuracy and
+# run time, solved later by the L-DDM with the trained local solver.
+# Copied to runs/<working_dir>/config/targets.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+cases:                  # name: [nx, ny]
+  TARGET_1000: [1000, 1000]      # 1.0e6 cells,  625 wells
+  TARGET_3000: [3000, 3000]      # 9.0e6 cells,  5625 wells
+  TARGET_10000: [10000, 10000]   # 1.0e8 cells, 62500 wells
+
+seed: 2027              # geology (fixed variogram of geology.yaml) and controls
+controls: random        # random: piecewise BHP as the source cases | base: constant base_bhp_bar
+restart: all            # all: PRESSURE at every report step | last: only the last report step
+                        #   (1e8 cells x 25 steps x 4 B = 10 GB of UNRST; "last" keeps tNavigator I/O out of the timing)
+max_plot_px: 1000       # maps of large cases are subsampled to at most this many cells per side

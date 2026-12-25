@@ -1,0 +1,13 @@
+# ---------------------------------------------------------------------------
+# TWO-PHASE study: large target cases (tNavigator reference and timing).
+# Copied to runs/<working_dir>/config/targets.yaml on the first call.
+# ---------------------------------------------------------------------------
+
+cases:                  # name: [nx, ny]
+  TARGET_1000: [1000, 1000]      # 1.0e6 cells, 313 producers + 312 injectors
+  TARGET_3000: [3000, 3000]      # 9.0e6 cells
+
+seed: 6027
+controls: random        # random | base
+restart: all            # all: PRESSURE and SWAT at every report step | last
+max_plot_px: 1000
